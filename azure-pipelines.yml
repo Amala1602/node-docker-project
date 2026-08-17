@@ -1,0 +1,36 @@
+trigger:
+- main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+
+- task: NodeTool@0
+  inputs:
+    versionSpec: '20.x'
+  displayName: 'Install Node.js'
+
+- script: |
+    node --version
+    npm --version
+    npm install
+  displayName: 'Install Dependencies'
+
+- script: |
+    npm start &
+    sleep 5
+    curl http://localhost:3000
+  displayName: 'Test Node.js Application'
+
+- script: |
+    docker build -t node-docker-app .
+  displayName: 'Build Docker Image'
+
+- script: |
+    docker run -d -p 3000:3000 --name node-container node-docker-app
+    sleep 5
+    curl http://localhost:3000
+    docker stop node-container
+    docker rm node-container
+  displayName: 'Run and Test Docker Container'
